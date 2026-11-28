@@ -432,6 +432,22 @@ Remove a notification with the given ID from the screen.
 toastification.dismissById('my_notification_id');
 ```
 
+#### Use the Returned Notification
+
+`show` and `showCustom` return a `ToastificationItem`. Keep it in a variable to check or dismiss that notification later.
+
+```dart
+final notification = toastification.show(
+  title: const Text('Hello'),
+);
+
+// not null while the notification is still shown
+if (toastification.findToastificationItem(notification.id) != null) {
+  // skip the next notification, or dismiss this one to replace it
+  toastification.dismiss(notification);
+}
+```
+
 #### Dismiss All Notifications
 
 Remove all notifications that are currently displayed on the screen.
