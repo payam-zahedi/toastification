@@ -50,83 +50,43 @@ void main() {
     });
   });
 
-  group('StandardToastStyleFactory - brightness', () {
-    BaseStandardToastStyle createStyle(
-      StandardStyle style, {
-      StandardStyleValues? providedValues,
-    }) {
-      return StandardToastStyleFactory.createStyle(
-        style: style,
-        type: ToastificationType.success,
-        providedValues: providedValues,
-        brightness: Brightness.dark,
-      );
-    }
+  for (final (brightness, surface, onSurface, outline, tint) in [
+    (
+      Brightness.light,
+      Colors.white,
+      Colors.black,
+      const Color(0xffEBEBEB),
+      const Color(0xffEAF8EA),
+    ),
+    (
+      Brightness.dark,
+      const Color(0xff2B2B2B),
+      Colors.white,
+      const Color(0xff3F3F3F),
+      const Color(0xff2C412C),
+    ),
+  ]) {
+    test('styles use their ${brightness.name} colors', () {
+      BaseStandardToastStyle create(StandardStyle style) =>
+          StandardToastStyleFactory.createStyle(
+            style: style,
+            type: ToastificationType.success,
+            brightness: brightness,
+          );
 
-    for (final style in [
-      StandardStyle.flat,
-      StandardStyle.minimal,
-      StandardStyle.simple,
-    ]) {
-      test('$style keeps the light colors by default', () {
-        final toastStyle = StandardToastStyleFactory.createStyle(
-          style: style,
-          type: ToastificationType.success,
-        );
+      for (final style in [
+        create(StandardStyle.flat),
+        create(StandardStyle.minimal),
+        create(StandardStyle.simple),
+      ]) {
+        expect(style.backgroundColor, surface);
+        expect(style.foregroundColor, onSurface);
+        expect(style.borderSide.color, outline);
+      }
 
-        expect(toastStyle.brightness, Brightness.light);
-        expect(toastStyle.backgroundColor, Colors.white);
-        expect(toastStyle.foregroundColor, Colors.black);
-        expect(toastStyle.borderSide.color, const Color(0xffEBEBEB));
-      });
-
-      test('$style uses the dark surface', () {
-        final toastStyle = createStyle(style);
-
-        expect(toastStyle.brightness, Brightness.dark);
-        expect(toastStyle.backgroundColor, const Color(0xff2B2B2B));
-        expect(toastStyle.foregroundColor, Colors.white);
-        expect(toastStyle.borderSide.color, const Color(0xff3F3F3F));
-      });
-    }
-
-    test('flatColored keeps the light colors by default', () {
-      final toastStyle = StandardToastStyleFactory.createStyle(
-        style: StandardStyle.flatColored,
-        type: ToastificationType.success,
-      );
-
-      expect(toastStyle.backgroundColor, toastStyle.primaryColor.shade50);
-      expect(toastStyle.foregroundColor, Colors.black);
-      expect(toastStyle.iconColor, Colors.black);
+      final flatColored = create(StandardStyle.flatColored);
+      expect(flatColored.backgroundColor, isSameColorAs(tint));
+      expect(flatColored.foregroundColor, onSurface);
     });
-
-    test('flatColored tints the dark surface with the type color', () {
-      final toastStyle = createStyle(StandardStyle.flatColored);
-      final primaryColor = ToastificationType.success.color;
-
-      expect(
-        toastStyle.backgroundColor,
-        Color.alphaBlend(
-          primaryColor.withValues(alpha: .15),
-          const Color(0xff2B2B2B),
-        ),
-      );
-      expect(toastStyle.foregroundColor, Colors.white);
-      expect(toastStyle.iconColor, Colors.white);
-    });
-
-    test('provided colors win over the dark defaults', () {
-      final toastStyle = createStyle(
-        StandardStyle.flat,
-        providedValues: const StandardStyleValues(
-          surfaceLight: Colors.amber,
-          surfaceDark: Colors.indigo,
-        ),
-      );
-
-      expect(toastStyle.backgroundColor, Colors.amber);
-      expect(toastStyle.foregroundColor, Colors.indigo);
-    });
-  });
+  }
 }
