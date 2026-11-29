@@ -283,7 +283,6 @@ class Toastification {
     MouseCursor? onHoverMouseCursor,
 
     /// Whether this toast uses its light or dark colors.
-    ///
     /// If null, [ToastificationConfig.themeMode] decides.
     Brightness? brightness,
   }) {
@@ -305,9 +304,7 @@ class Toastification {
       callbacks: callbacks,
       builder: (context, holder) {
         // read here, so a visible toast follows a config or theme change.
-        final config =
-            ToastificationConfigProvider.maybeOf(context)?.config ??
-            const ToastificationConfig();
+        final config = ToastificationConfigProvider.maybeOf(context)?.config;
 
         return BuiltInBuilder(
           item: holder,
@@ -337,7 +334,8 @@ class Toastification {
           callbacks: callbacks,
           constraints: sizeConstraints,
           onHoverMouseCursor: onHoverMouseCursor,
-          brightness: brightness ?? config.themeMode.resolve(Theme.of(context)),
+          brightness:
+              brightness ?? config?.themeMode.resolve(Theme.of(context)),
         );
       },
     );
