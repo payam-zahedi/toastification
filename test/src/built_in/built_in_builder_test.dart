@@ -3,111 +3,112 @@ import 'package:material_ui/material_ui.dart';
 import 'package:toastification/toastification.dart';
 
 void main() {
-  group('BuiltInToastBuilder - themeMode', () {
-    Future<Brightness> pumpToastBrightness(
-      WidgetTester tester, {
-      required ThemeData appTheme,
-      ToastificationConfig? config,
-    }) async {
-      final toast = BuiltInToastBuilder(
-        type: ToastificationType.info,
-        style: ToastificationStyle.flat,
-        direction: TextDirection.ltr,
-        title: const Text('title'),
-        onCloseTap: () {},
-        showProgressBar: false,
-        closeButton: const ToastCloseButton(),
-      );
+  // shows its brightness, and is rebuilt only when the toast theme changes.
+  Widget title(String name) => Builder(
+    builder: (context) {
+      final toastStyle = ToastificationTheme.of(context).toastStyle!;
+      return Text('$name: ${toastStyle.brightness.name}');
+    },
+  );
 
+  Future<void> clearToasts(WidgetTester tester) async {
+    toastification.dismissAll(delayForAnimation: false);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('BuiltInToastBuilder stays light in a dark app', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        home: BuiltInToastBuilder(
+          type: ToastificationType.info,
+          style: ToastificationStyle.flat,
+          direction: TextDirection.ltr,
+          title: title('toast'),
+          onCloseTap: () {},
+          showProgressBar: false,
+          closeButton: const ToastCloseButton(),
+        ),
+      ),
+    );
+
+    expect(find.text('toast: light'), findsOneWidget);
+  });
+
+  testWidgets('show stays light in a dark app by default', (tester) async {
+    await tester.pumpWidget(
+      ToastificationWrapper(
+        child: MaterialApp(theme: ThemeData.dark(), home: const SizedBox()),
+      ),
+    );
+    toastification.show(title: title('toast'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('toast: light'), findsOneWidget);
+
+    await clearToasts(tester);
+  });
+
+  testWidgets('a visible toast follows the app with followAppTheme', (
+    tester,
+  ) async {
+    Future<void> pumpApp(ThemeData theme) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: appTheme,
-          home: Material(
-            child: config == null
-                ? toast
-                : ToastificationConfigProvider(config: config, child: toast),
+        ToastificationWrapper(
+          config: const ToastificationConfig(
+            themeMode: ToastificationThemeMode.followAppTheme,
           ),
+          child: MaterialApp(theme: theme, home: const SizedBox()),
         ),
       );
       // MaterialApp animates a theme change.
       await tester.pumpAndSettle();
-
-      final context = tester.element(find.text('title'));
-      return ToastificationTheme.of(context).toastStyle!.brightness;
     }
 
-    testWidgets('stays light in a dark app by default', (tester) async {
-      final brightness = await pumpToastBrightness(
-        tester,
-        appTheme: ThemeData.dark(),
-      );
+    await pumpApp(ThemeData.dark());
+    toastification.show(title: title('toast'));
+    await tester.pumpAndSettle();
 
-      expect(brightness, Brightness.light);
-    });
+    expect(find.text('toast: dark'), findsOneWidget);
 
-    testWidgets('dark ignores a light app', (tester) async {
-      final brightness = await pumpToastBrightness(
-        tester,
-        appTheme: ThemeData.light(),
-        config: const ToastificationConfig(
-          themeMode: ToastificationThemeMode.dark,
-        ),
-      );
+    await pumpApp(ThemeData.light());
 
-      expect(brightness, Brightness.dark);
-    });
+    expect(find.text('toast: light'), findsOneWidget);
 
-    testWidgets('followAppTheme follows the app brightness', (tester) async {
-      const config = ToastificationConfig(
-        themeMode: ToastificationThemeMode.followAppTheme,
-      );
-
-      expect(
-        await pumpToastBrightness(
-          tester,
-          appTheme: ThemeData.dark(),
-          config: config,
-        ),
-        Brightness.dark,
-      );
-      expect(
-        await pumpToastBrightness(
-          tester,
-          appTheme: ThemeData.light(),
-          config: config,
-        ),
-        Brightness.light,
-      );
-    });
+    await clearToasts(tester);
   });
 
-  testWidgets('show - brightness wins over themeMode for that toast only', (
+  testWidgets('a visible toast follows themeMode unless it has a brightness', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      const ToastificationWrapper(
-        config: ToastificationConfig(themeMode: ToastificationThemeMode.dark),
-        child: MaterialApp(home: SizedBox()),
-      ),
-    );
+    // a const app isn't rebuilt, so only the config reaches the toasts.
+    Future<void> pumpApp(ToastificationThemeMode themeMode) async {
+      await tester.pumpWidget(
+        ToastificationWrapper(
+          config: ToastificationConfig(themeMode: themeMode),
+          child: const MaterialApp(home: SizedBox()),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
 
-    toastification.show(
-      title: const Text('light'),
-      brightness: Brightness.light,
-    );
-    toastification.show(title: const Text('config'));
+    await pumpApp(ToastificationThemeMode.light);
+    toastification.show(title: title('a'), brightness: Brightness.dark);
+    toastification.show(title: title('b'), brightness: Brightness.light);
+    toastification.show(title: title('c'));
     await tester.pumpAndSettle();
 
-    Brightness brightnessOf(String title) =>
-        ToastificationTheme.of(tester.element(find.text(title)))
-            .toastStyle!
-            .brightness;
+    expect(find.text('a: dark'), findsOneWidget);
+    expect(find.text('b: light'), findsOneWidget);
+    expect(find.text('c: light'), findsOneWidget);
 
-    expect(brightnessOf('light'), Brightness.light);
-    expect(brightnessOf('config'), Brightness.dark);
+    await pumpApp(ToastificationThemeMode.dark);
 
-    toastification.dismissAll(delayForAnimation: false);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pumpAndSettle();
+    expect(find.text('a: dark'), findsOneWidget);
+    expect(find.text('b: light'), findsOneWidget);
+    expect(find.text('c: dark'), findsOneWidget);
+
+    await clearToasts(tester);
   });
 }
