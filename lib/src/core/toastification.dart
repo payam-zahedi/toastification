@@ -281,6 +281,11 @@ class Toastification {
     ///
     /// If null, the default cursor is used.
     MouseCursor? onHoverMouseCursor,
+
+    /// Whether this toast uses its light or dark colors.
+    ///
+    /// If null, [ToastificationConfig.themeMode] decides.
+    Brightness? brightness,
   }) {
     // TODO: remove this variable when the deprecated parameter (closeButtonShowType) is removed
     var toastCloseButton = closeButton;
@@ -327,6 +332,7 @@ class Toastification {
           callbacks: callbacks,
           constraints: sizeConstraints,
           onHoverMouseCursor: onHoverMouseCursor,
+          brightness: brightness,
         );
       },
     );
