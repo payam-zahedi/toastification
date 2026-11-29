@@ -10,8 +10,7 @@ class FilledStandardToastStyle extends BaseStandardToastStyle {
     super.brightness,
   });
 
-  // the type color with white text reads well in light and dark apps,
-  // so brightness doesn't change it.
+  // the background is the type color, so brightness doesn't change it.
   @override
   DefaultStyleValues get defaults => DefaultStyleValues(
     primaryColor: type.color.toMaterialColor,

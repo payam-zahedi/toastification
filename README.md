@@ -100,6 +100,7 @@ toastification.show(
   primaryColor: Colors.green,
   backgroundColor: Colors.white,
   foregroundColor: Colors.black,
+  brightness: Brightness.light, // light or dark default colors
   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
   margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
   borderRadius: BorderRadius.circular(12),
@@ -406,6 +407,15 @@ ToastificationConfig(
   // ... other configuration options
 )
 ```
+
+Pass `brightness` to `show()` to choose the colors of one toast. It wins over `themeMode`, so dark and light toasts can be on the screen together:
+
+```dart
+toastification.show(title: Text('Dark'), brightness: Brightness.dark);
+toastification.show(title: Text('Light'), brightness: Brightness.light);
+```
+
+`followAppTheme` reads the theme of `package:material_ui`. If your app still uses `package:flutter/material.dart`, pass `brightness: Theme.of(context).brightness` to `show()` instead.
 
 ---
 

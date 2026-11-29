@@ -11,7 +11,8 @@
 /// );
 /// ```
 ///
-/// Colors you pass to `show()` are applied the same way in both modes.
+/// A `brightness` passed to `show()` wins over it for that toast. Colors you
+/// pass to `show()` are applied the same way in both modes.
 enum ToastificationThemeMode {
   /// Always use the light colors. This is the default.
   light,
@@ -20,7 +21,10 @@ enum ToastificationThemeMode {
   dark,
 
   /// Use the dark colors when `Theme.of(context).brightness` is
-  /// [Brightness.dark], so toasts follow the app's `theme`, `darkTheme` and
-  /// `themeMode`.
+  /// [Brightness.dark], so toasts follow the `theme`, `darkTheme` and
+  /// `themeMode` of a `package:material_ui` app.
+  ///
+  /// The theme of a `package:flutter/material.dart` app is a different class
+  /// that toasts can't read. Pass `brightness` to `show()` there.
   followAppTheme,
 }
