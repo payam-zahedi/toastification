@@ -80,4 +80,34 @@ void main() {
       );
     });
   });
+
+  testWidgets('show - brightness wins over themeMode for that toast only', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ToastificationWrapper(
+        config: ToastificationConfig(themeMode: ToastificationThemeMode.dark),
+        child: MaterialApp(home: SizedBox()),
+      ),
+    );
+
+    toastification.show(
+      title: const Text('light'),
+      brightness: Brightness.light,
+    );
+    toastification.show(title: const Text('config'));
+    await tester.pumpAndSettle();
+
+    Brightness brightnessOf(String title) =>
+        ToastificationTheme.of(tester.element(find.text(title)))
+            .toastStyle!
+            .brightness;
+
+    expect(brightnessOf('light'), Brightness.light);
+    expect(brightnessOf('config'), Brightness.dark);
+
+    toastification.dismissAll(delayForAnimation: false);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+  });
 }
