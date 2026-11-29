@@ -53,6 +53,7 @@ class ToastDetail with _$ToastDetail {
     @Default(true) bool pauseOnHover,
     @Default(false) bool dragToClose,
     @Default(false) bool applyBlurEffect,
+    @Default(Brightness.light) Brightness brightness,
     @Default(true) bool showIcon,
   }) = _ToastDetail;
 }

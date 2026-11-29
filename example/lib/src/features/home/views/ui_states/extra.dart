@@ -117,6 +117,7 @@ void showCurrentToast(BuildContext context, ToastDetail toastDetail) {
     pauseOnHover: toastDetail.pauseOnHover,
     showProgressBar: toastDetail.showProgressBar,
     applyBlurEffect: toastDetail.applyBlurEffect,
+    brightness: toastDetail.brightness,
     closeButton: toastDetail.closeButton,
   );
 }

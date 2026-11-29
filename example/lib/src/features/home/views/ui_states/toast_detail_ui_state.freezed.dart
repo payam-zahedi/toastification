@@ -40,6 +40,7 @@ mixin _$ToastDetail {
   bool get pauseOnHover => throw _privateConstructorUsedError;
   bool get dragToClose => throw _privateConstructorUsedError;
   bool get applyBlurEffect => throw _privateConstructorUsedError;
+  Brightness get brightness => throw _privateConstructorUsedError;
   bool get showIcon => throw _privateConstructorUsedError;
 
   /// Create a copy of ToastDetail
@@ -80,6 +81,7 @@ abstract class $ToastDetailCopyWith<$Res> {
       bool pauseOnHover,
       bool dragToClose,
       bool applyBlurEffect,
+      Brightness brightness,
       bool showIcon});
 
   $IconModelCopyWith<$Res>? get icon;
@@ -124,6 +126,7 @@ class _$ToastDetailCopyWithImpl<$Res, $Val extends ToastDetail>
     Object? pauseOnHover = null,
     Object? dragToClose = null,
     Object? applyBlurEffect = null,
+    Object? brightness = null,
     Object? showIcon = null,
   }) {
     return _then(_value.copyWith(
@@ -223,6 +226,10 @@ class _$ToastDetailCopyWithImpl<$Res, $Val extends ToastDetail>
           ? _value.applyBlurEffect
           : applyBlurEffect // ignore: cast_nullable_to_non_nullable
               as bool,
+      brightness: null == brightness
+          ? _value.brightness
+          : brightness // ignore: cast_nullable_to_non_nullable
+              as Brightness,
       showIcon: null == showIcon
           ? _value.showIcon
           : showIcon // ignore: cast_nullable_to_non_nullable
@@ -278,6 +285,7 @@ abstract class _$$ToastDetailImplCopyWith<$Res>
       bool pauseOnHover,
       bool dragToClose,
       bool applyBlurEffect,
+      Brightness brightness,
       bool showIcon});
 
   @override
@@ -321,6 +329,7 @@ class __$$ToastDetailImplCopyWithImpl<$Res>
     Object? pauseOnHover = null,
     Object? dragToClose = null,
     Object? applyBlurEffect = null,
+    Object? brightness = null,
     Object? showIcon = null,
   }) {
     return _then(_$ToastDetailImpl(
@@ -420,6 +429,10 @@ class __$$ToastDetailImplCopyWithImpl<$Res>
           ? _value.applyBlurEffect
           : applyBlurEffect // ignore: cast_nullable_to_non_nullable
               as bool,
+      brightness: null == brightness
+          ? _value.brightness
+          : brightness // ignore: cast_nullable_to_non_nullable
+              as Brightness,
       showIcon: null == showIcon
           ? _value.showIcon
           : showIcon // ignore: cast_nullable_to_non_nullable
@@ -456,6 +469,7 @@ class _$ToastDetailImpl implements _ToastDetail {
       this.pauseOnHover = true,
       this.dragToClose = false,
       this.applyBlurEffect = false,
+      this.brightness = Brightness.light,
       this.showIcon = true});
 
   @override
@@ -523,11 +537,14 @@ class _$ToastDetailImpl implements _ToastDetail {
   final bool applyBlurEffect;
   @override
   @JsonKey()
+  final Brightness brightness;
+  @override
+  @JsonKey()
   final bool showIcon;
 
   @override
   String toString() {
-    return 'ToastDetail(type: $type, style: $style, alignment: $alignment, title: $title, description: $description, icon: $icon, primaryColor: $primaryColor, backgroundColor: $backgroundColor, foregroundColor: $foregroundColor, iconColor: $iconColor, borderRadius: $borderRadius, borderSide: $borderSide, shadow: $shadow, direction: $direction, autoCloseDuration: $autoCloseDuration, animationDuration: $animationDuration, animationType: $animationType, closeButton: $closeButton, useContext: $useContext, showProgressBar: $showProgressBar, closeOnClick: $closeOnClick, pauseOnHover: $pauseOnHover, dragToClose: $dragToClose, applyBlurEffect: $applyBlurEffect, showIcon: $showIcon)';
+    return 'ToastDetail(type: $type, style: $style, alignment: $alignment, title: $title, description: $description, icon: $icon, primaryColor: $primaryColor, backgroundColor: $backgroundColor, foregroundColor: $foregroundColor, iconColor: $iconColor, borderRadius: $borderRadius, borderSide: $borderSide, shadow: $shadow, direction: $direction, autoCloseDuration: $autoCloseDuration, animationDuration: $animationDuration, animationType: $animationType, closeButton: $closeButton, useContext: $useContext, showProgressBar: $showProgressBar, closeOnClick: $closeOnClick, pauseOnHover: $pauseOnHover, dragToClose: $dragToClose, applyBlurEffect: $applyBlurEffect, brightness: $brightness, showIcon: $showIcon)';
   }
 
   @override
@@ -578,6 +595,8 @@ class _$ToastDetailImpl implements _ToastDetail {
                 other.dragToClose == dragToClose) &&
             (identical(other.applyBlurEffect, applyBlurEffect) ||
                 other.applyBlurEffect == applyBlurEffect) &&
+            (identical(other.brightness, brightness) ||
+                other.brightness == brightness) &&
             (identical(other.showIcon, showIcon) ||
                 other.showIcon == showIcon));
   }
@@ -609,6 +628,7 @@ class _$ToastDetailImpl implements _ToastDetail {
         pauseOnHover,
         dragToClose,
         applyBlurEffect,
+        brightness,
         showIcon
       ]);
 
@@ -647,6 +667,7 @@ abstract class _ToastDetail implements ToastDetail {
       final bool pauseOnHover,
       final bool dragToClose,
       final bool applyBlurEffect,
+      final Brightness brightness,
       final bool showIcon}) = _$ToastDetailImpl;
 
   @override
@@ -697,6 +718,8 @@ abstract class _ToastDetail implements ToastDetail {
   bool get dragToClose;
   @override
   bool get applyBlurEffect;
+  @override
+  Brightness get brightness;
   @override
   bool get showIcon;
 

@@ -160,6 +160,10 @@ class ToastDetailControllerNotifier extends StateNotifier<ToastDetail> {
         (current) => current.copyWith(applyBlurEffect: applyBlurEffect));
   }
 
+  void changeBrightness(Brightness brightness) {
+    _updateAndSave((current) => current.copyWith(brightness: brightness));
+  }
+
   void resetColors() {
     _updateAndSave((current) => current.copyWith(
           primaryColor: null,

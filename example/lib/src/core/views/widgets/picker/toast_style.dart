@@ -1,4 +1,3 @@
-import 'package:example/main.dart';
 import 'package:example/src/core/views/widgets/bordered_container.dart';
 import 'package:example/src/core/views/widgets/expandable_section.dart';
 import 'package:example/src/core/views/widgets/toggle_tile.dart';
@@ -192,7 +191,7 @@ class ToastStylePickerState extends State<ToastStylePicker> {
           ),
         ),
         const _ApplyBlurEffectSection(),
-        const _DarkModeSection(),
+        const _BrightnessSection(),
       ],
     );
   }
@@ -224,21 +223,21 @@ class _ApplyBlurEffectSection extends ConsumerWidget {
   }
 }
 
-class _DarkModeSection extends ConsumerWidget {
-  const _DarkModeSection();
+class _BrightnessSection extends ConsumerWidget {
+  const _BrightnessSection();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SubSection(
-      title: 'THEME MODE',
+      title: 'BRIGHTNESS',
       body: ToggleTile(
-        title: 'Dark toasts',
-        value:
-            ref.watch(toastThemeModeProvider) == ToastificationThemeMode.dark,
+        title: 'Dark toast',
+        value: ref.watch(toastDetailControllerProvider).brightness ==
+            Brightness.dark,
         onChanged: (value) {
-          ref.read(toastThemeModeProvider.notifier).state = value!
-              ? ToastificationThemeMode.dark
-              : ToastificationThemeMode.light;
+          ref
+              .read(toastDetailControllerProvider.notifier)
+              .changeBrightness(value! ? Brightness.dark : Brightness.light);
         },
       ),
     );
@@ -275,6 +274,7 @@ class _ItemHolder extends ConsumerWidget {
           style: style.toStandard,
           type: toastDetail.type,
           flutterTheme: theme,
+          brightness: toastDetail.brightness,
         ),
         flutterTheme: theme,
         direction: TextDirection.ltr,
