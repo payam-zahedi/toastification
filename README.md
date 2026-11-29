@@ -399,12 +399,31 @@ ToastificationConfig(
 
 ##### Dark Mode
 
-The `themeMode` parameter controls whether built-in toasts use their light or dark colors. The default value is `ToastificationThemeMode.light`, so toasts stay light even when your app is dark. Use `ToastificationThemeMode.followAppTheme` to follow `Theme.of(context).brightness`, or `ToastificationThemeMode.dark` to always use the dark colors. Colors you pass to `show()` are applied the same way in both modes. Set `themeMode` on `ToastificationWrapper` or in `MaterialApp.builder`, because toasts read it from the provider above the `Navigator`.
+The `themeMode` parameter controls whether built-in toasts use their light or dark colors. The default value is `ToastificationThemeMode.light`, so toasts stay light even when your app is dark. Use `ToastificationThemeMode.followAppTheme` to follow the theme of your `package:material_ui` app, or `ToastificationThemeMode.dark` to always use the dark colors. Set `themeMode` on `ToastificationWrapper` or in `MaterialApp.builder`, because toasts read it from the provider above the `Navigator`.
 
 ```dart
 ToastificationConfig(
   themeMode: ToastificationThemeMode.followAppTheme, // Dark toasts in a dark app
   // ... other configuration options
+)
+```
+
+If your app uses `package:flutter/material.dart`, toasts can't read its theme. Choose the mode from it in `MaterialApp.builder`:
+
+```dart
+MaterialApp(
+  builder: (context, child) {
+    return ToastificationConfigProvider(
+      config: ToastificationConfig(
+        themeMode: Theme.of(context).brightness == Brightness.dark
+            ? ToastificationThemeMode.dark
+            : ToastificationThemeMode.light,
+        // ... other configuration options
+      ),
+      child: child!,
+    );
+  },
+  // ... other options
 )
 ```
 
@@ -414,8 +433,6 @@ Pass `brightness` to `show()` to choose the colors of one toast. It wins over `t
 toastification.show(title: Text('Dark'), brightness: Brightness.dark);
 toastification.show(title: Text('Light'), brightness: Brightness.light);
 ```
-
-`followAppTheme` reads the theme of `package:material_ui`. If your app still uses `package:flutter/material.dart`, pass `brightness: Theme.of(context).brightness` to `show()` instead.
 
 ---
 
