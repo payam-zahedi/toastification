@@ -398,7 +398,7 @@ ToastificationConfig(
 ```
 
 ##### Dark Mode
-
+<!-- TODO(payam): update this part and make it visual -->
 The `themeMode` parameter controls whether built-in toasts use their light or dark colors. The default value is `ToastificationThemeMode.light`, so toasts stay light even when your app is dark. Use `ToastificationThemeMode.followAppTheme` to follow the theme of your `package:material_ui` app, or `ToastificationThemeMode.dark` to always use the dark colors. Set `themeMode` on `ToastificationWrapper` or in `MaterialApp.builder`, because toasts read it from the provider above the `Navigator`.
 
 ```dart
