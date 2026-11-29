@@ -7,8 +7,10 @@ class FilledStandardToastStyle extends BaseStandardToastStyle {
     required super.type,
     super.providedValues,
     super.flutterTheme,
+    super.brightness,
   });
 
+  // the background is the type color, so brightness doesn't change it.
   @override
   DefaultStyleValues get defaults => DefaultStyleValues(
     primaryColor: type.color.toMaterialColor,

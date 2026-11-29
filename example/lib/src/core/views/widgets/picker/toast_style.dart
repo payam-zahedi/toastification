@@ -191,6 +191,7 @@ class ToastStylePickerState extends State<ToastStylePicker> {
           ),
         ),
         const _ApplyBlurEffectSection(),
+        const _BrightnessSection(),
       ],
     );
   }
@@ -216,6 +217,27 @@ class _ApplyBlurEffectSection extends ConsumerWidget {
           ref
               .read(toastDetailControllerProvider.notifier)
               .changeApplyBlurEffect(value!);
+        },
+      ),
+    );
+  }
+}
+
+class _BrightnessSection extends ConsumerWidget {
+  const _BrightnessSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SubSection(
+      title: 'BRIGHTNESS',
+      body: ToggleTile(
+        title: 'Dark toast',
+        value: ref.watch(toastDetailControllerProvider).brightness ==
+            Brightness.dark,
+        onChanged: (value) {
+          ref
+              .read(toastDetailControllerProvider.notifier)
+              .changeBrightness(value! ? Brightness.dark : Brightness.light);
         },
       ),
     );
@@ -252,6 +274,7 @@ class _ItemHolder extends ConsumerWidget {
           style: style.toStandard,
           type: toastDetail.type,
           flutterTheme: theme,
+          brightness: toastDetail.brightness,
         ),
         flutterTheme: theme,
         direction: TextDirection.ltr,

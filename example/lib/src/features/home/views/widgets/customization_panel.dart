@@ -332,11 +332,15 @@ class _StyleSection extends ConsumerWidget {
     final style = ref.watch(
       toastDetailControllerProvider.select((value) => value.style),
     );
+    final brightness = ref.watch(
+      toastDetailControllerProvider.select((value) => value.brightness),
+    );
 
     final builtInStyle = StandardToastStyleFactory.createStyle(
       style: style.toStandard,
       type: type,
       flutterTheme: Theme.of(context),
+      brightness: brightness,
     );
 
     Color primaryColor = ref.watch(toastDetailControllerProvider

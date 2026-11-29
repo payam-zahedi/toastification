@@ -13,6 +13,7 @@ void main() {
       expect(config.marginBuilder, defaultMarginBuilder);
       expect(config.maxToastLimit, 10);
       expect(config.applyMediaQueryViewInsets, true);
+      expect(config.themeMode, ToastificationThemeMode.light);
     });
 
     test('custom constructor', () {
@@ -47,11 +48,13 @@ void main() {
         animationDuration: Duration(seconds: 1),
         maxToastLimit: 5,
         applyMediaQueryViewInsets: false,
+        themeMode: ToastificationThemeMode.dark,
       );
 
       expect(updated.itemWidth, 300);
       expect(updated.maxToastLimit, 5);
       expect(updated.applyMediaQueryViewInsets, false);
+      expect(updated.themeMode, ToastificationThemeMode.dark);
       expect(updated.alignment, Alignment.bottomCenter);
       expect(updated.clipBehavior, Clip.antiAlias);
       expect(updated.animationDuration, Duration(seconds: 1));

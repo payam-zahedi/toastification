@@ -100,6 +100,7 @@ toastification.show(
   primaryColor: Colors.green,
   backgroundColor: Colors.white,
   foregroundColor: Colors.black,
+  brightness: Brightness.light, // light or dark default colors
   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
   margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
   borderRadius: BorderRadius.circular(12),
@@ -394,6 +395,43 @@ ToastificationConfig(
   blockBackgroundInteraction: true, // Blocks background interaction
   // ... other configuration options
 )
+```
+
+##### Dark Mode
+<!-- TODO(payam): update this part and make it visual -->
+The `themeMode` parameter controls whether built-in toasts use their light or dark colors. The default value is `ToastificationThemeMode.light`, so toasts stay light even when your app is dark. Use `ToastificationThemeMode.followAppTheme` to follow the theme of your `package:material_ui` app, or `ToastificationThemeMode.dark` to always use the dark colors. Set `themeMode` on `ToastificationWrapper` or in `MaterialApp.builder`, because toasts read it from the provider above the `Navigator`.
+
+```dart
+ToastificationConfig(
+  themeMode: ToastificationThemeMode.followAppTheme, // Dark toasts in a dark app
+  // ... other configuration options
+)
+```
+
+If your app uses `package:flutter/material.dart`, toasts can't read its theme. Choose the mode from it in `MaterialApp.builder`. This config replaces the one of `ToastificationWrapper`, so repeat your other options here:
+
+```dart
+MaterialApp(
+  builder: (context, child) {
+    return ToastificationConfigProvider(
+      config: ToastificationConfig(
+        themeMode: Theme.of(context).brightness == Brightness.dark
+            ? ToastificationThemeMode.dark
+            : ToastificationThemeMode.light,
+        // ... other configuration options
+      ),
+      child: child!,
+    );
+  },
+  // ... other options
+)
+```
+
+Pass `brightness` to `show()` to choose the colors of one toast. It wins over `themeMode`, so dark and light toasts can be on the screen together:
+
+```dart
+toastification.show(title: Text('Dark'), brightness: Brightness.dark);
+toastification.show(title: Text('Light'), brightness: Brightness.light);
 ```
 
 ---
