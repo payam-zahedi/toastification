@@ -408,7 +408,7 @@ ToastificationConfig(
 )
 ```
 
-If your app uses `package:flutter/material.dart`, toasts can't read its theme. Choose the mode from it in `MaterialApp.builder`:
+If your app uses `package:flutter/material.dart`, toasts can't read its theme. Choose the mode from it in `MaterialApp.builder`. This config replaces the one of `ToastificationWrapper`, so repeat your other options here:
 
 ```dart
 MaterialApp(
