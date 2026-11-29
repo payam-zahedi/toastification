@@ -304,6 +304,11 @@ class Toastification {
       animationDuration: animationDuration,
       callbacks: callbacks,
       builder: (context, holder) {
+        // read here, so a visible toast follows a config or theme change.
+        final config =
+            ToastificationConfigProvider.maybeOf(context)?.config ??
+            const ToastificationConfig();
+
         return BuiltInBuilder(
           item: holder,
           type: type,
@@ -332,7 +337,7 @@ class Toastification {
           callbacks: callbacks,
           constraints: sizeConstraints,
           onHoverMouseCursor: onHoverMouseCursor,
-          brightness: brightness,
+          brightness: brightness ?? config.themeMode.resolve(Theme.of(context)),
         );
       },
     );

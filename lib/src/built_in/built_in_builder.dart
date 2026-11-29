@@ -199,7 +199,7 @@ class BuiltInToastBuilder extends StatelessWidget {
 
   /// Whether this toast uses its light or dark colors.
   ///
-  /// If null, [ToastificationConfig.themeMode] decides.
+  /// If null, the light colors are used.
   final Brightness? brightness;
 
   final EdgeInsetsGeometry? padding;
@@ -235,17 +235,7 @@ class BuiltInToastBuilder extends StatelessWidget {
 
     final effectiveType = type ?? ToastificationType.success;
 
-    final themeMode =
-        ToastificationConfigProvider.maybeOf(context)?.config.themeMode ??
-        ToastificationThemeMode.light;
-    final effectiveBrightness =
-        brightness ??
-        switch (themeMode) {
-          ToastificationThemeMode.light => Brightness.light,
-          ToastificationThemeMode.dark => Brightness.dark,
-          ToastificationThemeMode.followAppTheme => flutterTheme.brightness,
-        };
-
+    final effectiveBrightness = brightness ?? Brightness.light;
     final progressBarWidget = showProgressBar && item != null
         ? ToastTimerAnimationBuilder(
             item: item!,
