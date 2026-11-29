@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:toastification/src/built_in/toastification_theme_mode.dart';
 import 'package:toastification/src/core/toastification_config.dart';
 import 'package:toastification/src/core/widget/toastification_config_provider.dart';
 
@@ -76,6 +77,33 @@ void main() {
       );
 
       expect(shouldUpdate, isTrue);
+    });
+
+    testWidgets('maybeBrightnessOf rebuilds only when themeMode changes', (
+      tester,
+    ) async {
+      final builds = <Brightness?>[];
+      // one instance, so only the provider can rebuild it.
+      final child = Builder(
+        builder: (context) {
+          builds.add(ToastificationConfigProvider.maybeBrightnessOf(context));
+          return const SizedBox();
+        },
+      );
+
+      await tester.pumpWidget(child);
+
+      for (final config in [
+        config,
+        differentConfig,
+        config.copyWith(themeMode: ToastificationThemeMode.dark),
+      ]) {
+        await tester.pumpWidget(
+          ToastificationConfigProvider(config: config, child: child),
+        );
+      }
+
+      expect(builds, [null, Brightness.light, Brightness.dark]);
     });
   });
 }
