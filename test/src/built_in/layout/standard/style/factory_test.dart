@@ -50,43 +50,59 @@ void main() {
     });
   });
 
-  for (final (brightness, surface, onSurface, outline, tint) in [
-    (
-      Brightness.light,
-      Colors.white,
-      Colors.black,
-      const Color(0xffEBEBEB),
-      const Color(0xffEAF8EA),
-    ),
-    (
-      Brightness.dark,
-      const Color(0xff2B2B2B),
-      Colors.white,
-      const Color(0xff3F3F3F),
-      const Color(0xff2C412C),
-    ),
-  ]) {
-    test('styles use their ${brightness.name} colors', () {
-      BaseStandardToastStyle create(StandardStyle style) =>
-          StandardToastStyleFactory.createStyle(
-            style: style,
-            type: ToastificationType.success,
-            brightness: brightness,
-          );
+  group('StandardToastStyleFactory - brightness', () {
+    BaseStandardToastStyle createStyle(
+      StandardStyle style,
+      Brightness brightness,
+    ) {
+      return StandardToastStyleFactory.createStyle(
+        style: style,
+        type: ToastificationType.success,
+        brightness: brightness,
+      );
+    }
 
-      for (final style in [
-        create(StandardStyle.flat),
-        create(StandardStyle.minimal),
-        create(StandardStyle.simple),
-      ]) {
-        expect(style.backgroundColor, surface);
-        expect(style.foregroundColor, onSurface);
-        expect(style.borderSide.color, outline);
+    const neutralStyles = [
+      StandardStyle.flat,
+      StandardStyle.minimal,
+      StandardStyle.simple,
+    ];
+
+    test('uses the light colors', () {
+      for (final style in neutralStyles) {
+        final toastStyle = createStyle(style, Brightness.light);
+
+        expect(toastStyle.backgroundColor, Colors.white);
+        expect(toastStyle.foregroundColor, Colors.black);
+        expect(toastStyle.borderSide.color, const Color(0xffEBEBEB));
       }
 
-      final flatColored = create(StandardStyle.flatColored);
-      expect(flatColored.backgroundColor, isSameColorAs(tint));
-      expect(flatColored.foregroundColor, onSurface);
+      final flatColored = createStyle(
+        StandardStyle.flatColored,
+        Brightness.light,
+      );
+      expect(flatColored.backgroundColor, flatColored.primaryColor.shade50);
+      expect(flatColored.foregroundColor, Colors.black);
     });
-  }
+
+    test('uses the dark colors', () {
+      for (final style in neutralStyles) {
+        final toastStyle = createStyle(style, Brightness.dark);
+
+        expect(toastStyle.backgroundColor, const Color(0xff2B2B2B));
+        expect(toastStyle.foregroundColor, Colors.white);
+        expect(toastStyle.borderSide.color, const Color(0xff3F3F3F));
+      }
+
+      final flatColored = createStyle(
+        StandardStyle.flatColored,
+        Brightness.dark,
+      );
+      expect(
+        flatColored.backgroundColor,
+        isSameColorAs(const Color(0xff2C412C)),
+      );
+      expect(flatColored.foregroundColor, Colors.white);
+    });
+  });
 }

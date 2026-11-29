@@ -234,6 +234,7 @@ class BuiltInToastBuilder extends StatelessWidget {
     final effectiveType = type ?? ToastificationType.success;
 
     final effectiveBrightness = brightness ?? Brightness.light;
+
     final progressBarWidget = showProgressBar && item != null
         ? ToastTimerAnimationBuilder(
             item: item!,
