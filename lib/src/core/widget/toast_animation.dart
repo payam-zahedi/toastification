@@ -82,14 +82,14 @@ class _ToastTimerAnimationBuilderState extends State<ToastTimerAnimationBuilder>
   void didUpdateWidget(covariant ToastTimerAnimationBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.item != oldWidget.item) {
-      _disposeAnimation();
+      _disposeAnimation(oldWidget.item);
       _initAnimation();
     }
   }
 
   @override
   void dispose() {
-    _disposeAnimation();
+    _disposeAnimation(widget.item);
 
     super.dispose();
   }
@@ -105,9 +105,9 @@ class _ToastTimerAnimationBuilderState extends State<ToastTimerAnimationBuilder>
     );
   }
 
-  void _disposeAnimation() {
+  void _disposeAnimation(ToastificationItem item) {
     controller.dispose();
-    widget.item.removeListenerOnTimeStatus(_timeStatusListener);
+    item.removeListenerOnTimeStatus(_timeStatusListener);
   }
 
   void _initAnimation() {
