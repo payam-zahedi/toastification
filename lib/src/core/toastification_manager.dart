@@ -21,6 +21,9 @@ class ToastificationManager {
   @visibleForTesting
   OverlayEntry? overlayEntry;
 
+  /// the overlay that [overlayEntry] is inserted into.
+  OverlayState? _overlayState;
+
   /// this key is attached to [AnimatedList] so we can add or remove items using it.
   @visibleForTesting
   final listGlobalKey = GlobalKey<AnimatedListState>();
@@ -117,21 +120,47 @@ class ToastificationManager {
       _createNotificationHolder(overlayState);
     }
 
-    scheduler.addPostFrameCallback((_) => _display(item));
+    scheduler.addPostFrameCallback((_) => _display(item, overlayState));
     // a post-frame callback alone doesn't schedule a frame.
     scheduler.ensureVisualUpdate();
   }
 
   /// moves a pending [item] to [_displayed] and into the list.
-  void _display(ToastificationItem item) {
+  void _display(ToastificationItem item, OverlayState overlayState) {
     // the toast was dismissed before its frame.
     if (!_pending.remove(item)) return;
+
+    // the overlay was disposed before the toast reached its first frame.
+    if (!overlayState.mounted) {
+      // [item] is no longer in [_pending], so dispose it separately.
+      item.dispose();
+      _disposeIfOverlayGone(overlayState);
+      return;
+    }
 
     _displayed.insert(0, item);
     listGlobalKey.currentState?.insertItem(
       0,
       duration: _createAnimationDuration(item),
     );
+  }
+
+  /// Disposes the toasts and the overlay entry of [overlayState] when the
+  /// overlay left the tree before the manager could do it.
+  void _disposeIfOverlayGone(OverlayState overlayState) {
+    // ignore the callback of an old frame when a newer overlay is in use.
+    if (overlayState.mounted || !identical(_overlayState, overlayState)) return;
+
+    final entry = overlayEntry;
+    _overlayState = null;
+    overlayEntry = null;
+
+    _disposeAllNotifications();
+
+    if (entry != null) {
+      entry.remove();
+      entry.dispose();
+    }
   }
 
   /// Finds the [ToastificationItem] with the given [id].
@@ -256,6 +285,41 @@ class ToastificationManager {
     overlayEntry?.remove();
     overlayEntry?.dispose();
     overlayEntry = null;
+    _overlayState = null;
+  }
+
+  /// Called when the widget of [overlayEntry] leaves the tree.
+  ///
+  /// This also happens when the app, a window or a navigator is disposed while
+  /// toasts are still visible. In that case the removal animation of the toasts
+  /// never runs, so their items have to be disposed here.
+  void _handleOverlayDisposed(OverlayEntry entry) {
+    if (!identical(overlayEntry, entry)) return;
+
+    overlayEntry = null;
+    final overlay = _overlayState;
+    _overlayState = null;
+
+    _disposeAllNotifications();
+
+    // The overlay is gone, so the entry still has to be removed before it can
+    // be disposed. When the overlay is still mounted, the manager removed the
+    // entry itself and this callback only runs after [overlayEntry] is cleared.
+    if (overlay != null && !overlay.mounted) {
+      entry.remove();
+      entry.dispose();
+    }
+  }
+
+  void _disposeAllNotifications() {
+    final items = [..._pending, ..._displayed];
+    _pending.clear();
+    _displayed.clear();
+    exitAnimations.clear();
+
+    for (final item in items) {
+      item.dispose();
+    }
   }
 
   /// This function dismisses all the notifications in the [notifications] list.
@@ -292,13 +356,15 @@ class ToastificationManager {
   }
 
   void _createNotificationHolder(OverlayState overlay) {
+    _overlayState = overlay;
     overlayEntry = _createOverlayEntry();
     overlay.insert(overlayEntry!);
   }
 
   /// create a [OverlayEntry] as holder of the notifications
   OverlayEntry _createOverlayEntry() {
-    return OverlayEntry(
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
       opaque: false,
       builder: (context) {
         Widget overlay = Align(
@@ -338,15 +404,19 @@ class ToastificationManager {
         );
 
         if (config.blockBackgroundInteraction) {
-          return GestureDetector(
+          overlay = GestureDetector(
             behavior: HitTestBehavior.opaque,
             child: overlay,
           );
         }
 
-        return overlay;
+        return _OverlayLifecycle(
+          onDispose: () => _handleOverlayDisposed(entry),
+          child: overlay,
+        );
       },
     );
+    return entry;
   }
 
   EdgeInsetsGeometry _marginBuilder(
@@ -371,4 +441,32 @@ class ToastificationManager {
 
   Duration _createAnimationDuration(ToastificationItem item) =>
       item.animationDuration ?? config.animationDuration;
+}
+
+/// Calls [onDispose] when the widget is removed from the tree.
+///
+/// Used to detect an overlay that is disposed outside of the manager's normal
+/// removal flow.
+class _OverlayLifecycle extends StatefulWidget {
+  const _OverlayLifecycle({required this.onDispose, required this.child});
+
+  final VoidCallback onDispose;
+  final Widget child;
+
+  @override
+  State<_OverlayLifecycle> createState() => _OverlayLifecycleState();
+}
+
+class _OverlayLifecycleState extends State<_OverlayLifecycle> {
+  @override
+  void dispose() {
+    // When the whole app or navigator is disposed, the ancestors are still
+    // mounted while this state is disposed. Wait for the unmount to finish so
+    // the overlay and the entry can be inspected and disposed safely.
+    scheduleMicrotask(widget.onDispose);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

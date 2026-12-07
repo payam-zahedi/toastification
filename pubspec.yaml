@@ -29,6 +29,7 @@ dev_dependencies:
   test: ^1.25.8
   mockito: ^5.4.5
   build_runner: ^2.4.14
+  leak_tracker_flutter_testing: ^3.0.10
 
 
 flutter:

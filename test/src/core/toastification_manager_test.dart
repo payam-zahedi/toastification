@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' as flutter_test;
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:toastification/src/core/toastification_manager.dart';
 import 'package:toastification/toastification.dart';
 
@@ -13,6 +14,26 @@ void main() {
       config: const ToastificationConfig(),
     );
   });
+
+  /// Disposes whatever the test left on screen before leak tracking inspects
+  /// the test, so a test that only checks the visible toasts does not report
+  /// them as leaks.
+  void testWidgets(
+    String description,
+    Future<void> Function(WidgetTester tester) callback,
+  ) {
+    flutter_test.testWidgets(description, (tester) async {
+      try {
+        await callback(tester);
+      } finally {
+        manager.dismissAll(delayForAnimation: false);
+        // The item and the overlay entry are disposed after this delay, and a
+        // pending timer alone does not schedule a frame.
+        await tester.pump(manager.removeOverlayDelay);
+        await tester.pumpAndSettle();
+      }
+    });
+  }
 
   Future<void> createOverlay(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -640,6 +661,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(manager.notifications, isEmpty);
+      item.dispose();
     });
   });
 

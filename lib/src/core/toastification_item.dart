@@ -176,8 +176,23 @@ class ToastificationItem implements Equatable {
   @override
   bool? get stringify => false;
 
+  final _disposeGuard = _DisposeGuard();
+
+  /// Stops the auto close timer and disposes the notifiers of this item.
+  ///
+  /// The manager disposes the item after its removal animation. Calling this
+  /// method more than once is a no-op, so the caller can dispose it early.
   void dispose() {
+    if (_disposeGuard.disposed) return;
+    _disposeGuard.disposed = true;
+
     stop();
     _timeStatus.dispose();
   }
+}
+
+/// Keeps [ToastificationItem] immutable while making [ToastificationItem.dispose]
+/// safe to call more than once.
+class _DisposeGuard {
+  bool disposed = false;
 }
