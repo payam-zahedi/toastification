@@ -59,18 +59,15 @@ class _AnimationTransformer extends AnimatedWidget {
 
     final alignment = this.alignment.resolve(Directionality.of(context));
 
-    final slideInAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: animation,
-        curve: const Interval(0, 0.6, curve: Curves.easeInOut),
-      ),
+    // Use [CurveTween] instead of [CurvedAnimation]. [CurvedAnimation] is
+    // disposable, and one is created on every frame of the animation here, so
+    // not disposing them leaks memory.
+    final slideInAnimation = animation.drive(
+      CurveTween(curve: const Interval(0, 0.6, curve: Curves.easeInOut)),
     );
 
-    final targetAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: animation,
-        curve: const Interval(0.3, 1, curve: Curves.easeInOut),
-      ),
+    final targetAnimation = animation.drive(
+      CurveTween(curve: const Interval(0.3, 1, curve: Curves.easeInOut)),
     );
 
     return Align(
